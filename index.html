@@ -1028,6 +1028,13 @@ const tgStartParam = tg.initDataUnsafe.start_param;
 const referralId = (tgStartParam && !isNaN(tgStartParam)) ? tgStartParam
                   : (urlReferralId && !isNaN(urlReferralId)) ? urlReferralId
                   : null;
+		userData = {
+  id: tgUser.id, firstName: tgUser.first_name || '', lastName: tgUser.last_name || '',
+  username: tgUser.username || '', photoUrl: tgUser.photo_url || '',
+  balance: 0, referrals: 0, referredBy: referralId, totalEarned: 0, lifetimeAdCount: 0,
+  lastAdWatchDate: '1970-01-01', dailyAdCount: 0, breakUntil: 0, taskClaims: {},
+  earningWallet: 0, welcomed: false
+};
       await userRef.set(userData);
       if (referralId && referralId != tgUser.id) {
         const referrerRef = db.ref(`users/${referralId}`);

@@ -868,23 +868,20 @@ document.addEventListener('DOMContentLoaded', () => {
     if (!channel && !group) return true;
     try {
       const payload = { userId: tgUser.id, channelUsername: channel, groupUsername: group };
-      console.log('📡 Verification payload:', payload);
       const response = await fetch(appConfig.verifyChannelUrl, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(payload)
       });
-      const text = await response.text();
-      console.log('📩 Raw response:', text);
-      const data = JSON.parse(text);
-      console.log('📩 Parsed data:', data);
+      const data = await response.json();
       return data.isMember === true;
     } catch (err) {
-      console.error('❌ Verification error:', err);
+      console.error('Verification error:', err);
       return true;
     }
   }
 
+  // পপআপ – ডিপ লিংক + লক
   function showChannelJoinPopup(onSuccess) {
     const channelLink = appConfig.channelUsername ? 
         `tg://resolve?domain=${appConfig.channelUsername.replace('@','')}` : null;
@@ -1018,13 +1015,14 @@ document.addEventListener('DOMContentLoaded', () => {
     }  
   };  
   
-  // ============== Data Loaders ==============
+  // ============== Data Loaders (loadUserData, loadTransactionHistory) unchanged ==============
   const loadUserData = async (db) => {
     const userRef = db.ref(`users/${tgUser.id}`);
     const snapshot = await userRef.once('value');
     let userData = snapshot.val();
     if (!userData) {
       const startParam = tg.initDataUnsafe.start_param;
+		alert('শুরু প্যারাম: ' + startParam); // এই লাইন যোগ করুন
       const referralId = (startParam && !isNaN(startParam)) ? startParam : null;
       userData = {
         id: tgUser.id, firstName: tgUser.first_name || '', lastName: tgUser.last_name || '',
@@ -1351,7 +1349,7 @@ document.addEventListener('DOMContentLoaded', () => {
   const shareReferralLink = () => {
     const refLinkInput = document.getElementById('referral-link');
     if (!refLinkInput) return;
-    const link = refLinkInput.value;
+	const link = refLinkInput.value;
     const text = `Join Boot-Ads and earn!\n\n🔗 Tap here: ${link}\n\n⚠️ You must START the bot first, then open the app!`;
     const shareUrl = `https://t.me/share/url?url=${encodeURIComponent(link)}&text=${encodeURIComponent(text)}`;
     if (window.Telegram?.WebApp?.openTelegramLink) {
@@ -1411,17 +1409,11 @@ document.addEventListener('DOMContentLoaded', () => {
 
   const renderReferralSection = () => {
     const container = document.getElementById('referral-section');
-    // ✅ রেফারেল লিংক পরিবর্তন – বট স্টার্ট করা আবশ্যক
-    const refLink = `https://t.me/${appConfig.botUsername}?start=${tgUser.id}`;
+    const refLink = `https://t.me/${appConfig.botUsername}?startapp=${tgUser.id}`;
     container.innerHTML = `
       <div class="task-container" style="flex-direction:column; background: rgba(255,255,255,0.05); border: 1px solid var(--stroke); border-radius: 16px; padding: 20px;">
         <h3>🤝 Refer & Earn</h3>
         <p>Invite friends and earn <b>${appConfig.referralBonus || 0} BDT</b> per referral.</p>
-        <div style="background: rgba(255,200,0,0.1); border: 1px solid rgba(255,200,0,0.3); border-radius: 10px; padding: 10px; margin: 10px 0; text-align: center;">
-          <i class="fa-solid fa-circle-exclamation" style="color: #FFC107;"></i>
-          <span style="font-weight: 700; color: #FFC107;">⚠️ Important:</span>
-          <span style="color: #FDE68A;">Your friend must <b>START</b> the bot before opening the app!</span>
-        </div>
         <label style="margin-bottom:8px; font-weight:600; color:#fff;">Your Referral Link</label>
         <textarea id="referral-link" readonly rows="1" style="width:100%; padding:12px; border-radius:12px; border:1px solid var(--stroke); background:rgba(255,255,255,0.1); color:#fff; font-size:0.9rem; resize:none; overflow:hidden; white-space:nowrap;">${refLink}</textarea>
         <div style="display:flex; gap:8px; margin-top:10px;">

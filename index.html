@@ -1021,16 +1021,13 @@ document.addEventListener('DOMContentLoaded', () => {
     const snapshot = await userRef.once('value');
     let userData = snapshot.val();
     if (!userData) {
-      const startParam = tg.initDataUnsafe.start_param;
-		alert('শুরু প্যারাম: ' + startParam); // এই লাইন যোগ করুন
-      const referralId = (startParam && !isNaN(startParam)) ? startParam : null;
-      userData = {
-        id: tgUser.id, firstName: tgUser.first_name || '', lastName: tgUser.last_name || '',
-        username: tgUser.username || '', photoUrl: tgUser.photo_url || '',
-        balance: 0, referrals: 0, referredBy: referralId, totalEarned: 0, lifetimeAdCount: 0,
-        lastAdWatchDate: '1970-01-01', dailyAdCount: 0, breakUntil: 0, taskClaims: {},
-        earningWallet: 0, welcomed: false
-      };
+// ✅ Telegram start_param অথবা URL থেকে রেফারেল আইডি বের করুন
+const urlParams = new URLSearchParams(window.location.search);
+const urlReferralId = urlParams.get('startapp');
+const tgStartParam = tg.initDataUnsafe.start_param;
+const referralId = (tgStartParam && !isNaN(tgStartParam)) ? tgStartParam
+                  : (urlReferralId && !isNaN(urlReferralId)) ? urlReferralId
+                  : null;
       await userRef.set(userData);
       if (referralId && referralId != tgUser.id) {
         const referrerRef = db.ref(`users/${referralId}`);

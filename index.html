@@ -1413,7 +1413,7 @@ const referralId = (tgStartParam && !isNaN(tgStartParam)) ? tgStartParam
 
   const renderReferralSection = () => {
     const container = document.getElementById('referral-section');
-    const refLink = `https://t.me/${appConfig.botUsername}?start=${tgUser.id}`;
+    const refLink = `https://t.me/${appConfig.botUsername}?startapp=${tgUser.id}`;
     container.innerHTML = `
       <div class="task-container" style="flex-direction:column; background: rgba(255,255,255,0.05); border: 1px solid var(--stroke); border-radius: 16px; padding: 20px;">
         <h3>🤝 Refer & Earn</h3>
